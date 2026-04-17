@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biến cố hợp, giao, độc lập & Quy tắc tính xác suất</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap');
+        body { font-family: 'Quicksand', sans-serif; background: #f0f4f8; color: #1e293b; }
+        .glass { background: #ffffff; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); border: 1px solid #e2e8f0; }
+        .intro-glass { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border-radius: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.1); border: 1px solid rgba(255,255,255,0.5); }
+        .btn-grad { background: linear-gradient(135deg, #0ea5e9 0%, #4f46e5 100%); color: white; transition: all 0.3s ease; }
+        .btn-grad:hover { background: linear-gradient(135deg, #0284c7 0%, #4338ca 100%); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3); }
+        .mathjax-box { overflow-x: auto; max-width: 100%; }
+        .ds-btn.active-true { background-color: #10b981; color: white; border-color: #10b981; }
+        .ds-btn.active-false { background-color: #ef4444; color: white; border-color: #ef4444; }
+        .expl-list { list-style-type: none; padding-left: 0; }
+        .expl-list li { margin-bottom: 0.75rem; border-bottom: 1px dashed #cbd5e1; padding-bottom: 0.5rem; }
+        .expl-list li:last-child { border-bottom: none; }
+    </style>
+</head>
+<body class="min-h-screen pb-10">
+    <!-- MÀN HÌNH GIỚI THIỆU -->
+    <div id="intro-screen" class="max-w-6xl mx-auto px-4 pt-10 pb-10 min-h-screen flex flex-col items-center justify-center animate__animated animate__zoomIn">
+        <div class="intro-glass p-8 md:p-12 w-full text-center relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-500"></div>
+            <h1 class="text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-sky-600 to-indigo-600 mb-6 uppercase tracking-wider">🎲 Bài 28, 29: Các quy tắc tính xác suất 🎲</h1>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-left mb-10 mt-8">
+                <div class="bg-white p-6 rounded-2xl border-2 border-sky-100 hover:border-sky-300 hover:shadow-xl transition-all">
+                    <h3 class="text-2xl font-bold text-sky-700 mb-3 flex items-center">🌐 Hợp & Giao</h3>
+                    <p class="text-gray-700 font-medium mb-2 leading-relaxed">
+                        - <b>Biến cố hợp ($A \cup B$):</b> A hoặc B xảy ra.<br>
+                        - <b>Biến cố giao ($AB$):</b> Cả A và B cùng xảy ra.
+                    </p>
+                </div>
+                <div class="bg-white p-6 rounded-2xl border-2 border-indigo-100 hover:border-indigo-300 hover:shadow-xl transition-all">
+                    <h3 class="text-2xl font-bold text-indigo-700 mb-3 flex items-center">🌓 Quan Hệ Biến Cố</h3>
+                    <p class="text-gray-700 font-medium mb-2 leading-relaxed">
+                        - <b>Xung khắc:</b> Không bao giờ cùng xảy ra ($A \cap B = \emptyset$).<br>
+                        - <b>Độc lập:</b> Việc xảy ra của biến cố này không ảnh hưởng đến xác suất của biến cố kia.
+                    </p>
+                </div>
+                <div class="bg-white p-6 rounded-2xl border-2 border-blue-100 hover:border-blue-300 hover:shadow-xl transition-all">
+                    <h3 class="text-2xl font-bold text-blue-700 mb-3 flex items-center">📈 Quy Tắc Tính</h3>
+                    <p class="text-gray-700 font-medium mb-2 leading-relaxed">
+                        - <b>Cộng:</b> $P(A \cup B) = P(A) + P(B) - P(AB)$<br>
+                        - <b>Nhân (Độc lập):</b> $P(AB) = P(A)P(B)$
+                    </p>
+                </div>
+            </div>
+
+            <button onclick="startGame()" class="text-xl px-12 py-5 bg-gradient-to-r from-sky-600 to-indigo-600 text-white font-black rounded-full shadow-[0_10px_20px_rgba(14,165,233,0.3)] hover:shadow-[0_15px_30px_rgba(14,165,233,0.5)] hover:scale-105 transition-all duration-300 uppercase tracking-widest ring-4 ring-sky-100">
+                🕹️ Bắt Đầu Thi Ngay
+            </button>
+        </div>
+    </div>
+
+    <!-- MÀN HÌNH GAME -->
+    <div id="app" class="max-w-4xl mx-auto px-4 pt-8 hidden">
+        <!-- Header & Progress -->
+        <div class="glass p-6 mb-8 animate__animated animate__fadeIn">
+            <h1 class="text-3xl font-bold text-indigo-800 text-center mb-4 uppercase tracking-wide">Đề Ôn Tập: Toán 11 (Bài 28, 29)</h1>
+            <div class="flex justify-between items-center mb-3 font-semibold text-lg">
+                <span id="part-title" class="text-sky-600 bg-sky-50 px-4 py-1 rounded-full border border-sky-100">Phần 1: Trắc nghiệm</span>
+                <span class="text-slate-600">Câu <span id="question-counter" class="text-indigo-600 font-bold">1</span>/<span id="total-questions">22</span></span>
+                <span id="score" class="text-emerald-600 bg-emerald-50 px-4 py-1 rounded-full border border-emerald-100">Điểm: 0.00</span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2.5">
+                <div id="progress-bar" class="bg-indigo-600 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Game Content -->
+        <div id="game-container" class="glass p-8 min-h-[400px] animate__animated animate__fadeIn relative">
+            <!-- Render by JS -->
+        </div>
+
+        <!-- Controls -->
+        <div class="flex justify-between mt-6">
+            <button id="hint-btn" class="bg-amber-100 hover:bg-amber-200 text-amber-700 border border-amber-300 font-bold py-3 px-6 rounded-2xl shadow-sm transition hidden">💡 Xem Giải Thích</button>
+            <button id="next-btn" class="btn-grad font-bold py-3 px-10 rounded-2xl shadow-lg ml-auto hidden">Câu tiếp theo ➔</button>
+        </div>
+    </div>
+
+    <!-- Result Modal -->
+    <div id="result-modal" class="fixed inset-0 bg-slate-900 bg-opacity-80 hidden flex items-center justify-center z-50 p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl p-10 max-w-md w-full text-center animate__animated animate__zoomIn shadow-2xl">
+            <div id="result-icon" class="text-7xl mb-4">🏆</div>
+            <h2 class="text-3xl font-bold text-indigo-800 mb-2" id="result-name">BẠN ĐÃ HOÀN THÀNH BÀI THI</h2>
+            <div class="bg-sky-50 rounded-2xl p-6 my-6 border border-sky-100">
+                <p class="text-sm text-slate-500 font-bold mb-1 uppercase">Tổng điểm của bạn</p>
+                <p class="text-5xl font-black text-indigo-600" id="result-score">10.00<span class="text-2xl text-slate-400">/10</span></p>
+            </div>
+            <button onclick="location.reload()" class="btn-grad w-full py-4 rounded-xl font-bold text-lg uppercase tracking-wider">Tạo đề & Làm lại</button>
+        </div>
+    </div>
+
+    <script>
+        // Ngân hàng 50 câu hỏi dựa trên PDF Bài 28, 29 (Toán 11 KNTT)
+        const bankData = {
+            part1: [
+        // --- NHẬN BIẾT (15 câu) ---
+        { id: "b28_p1_1", level: "NB", question: "Cho hai biến cố $A$ và $B$. Biến cố '$A$ hoặc $B$ xảy ra' được gọi là:", options: ["Biến cố giao của $A$ và $B$.", "Biến cố đối của $A$.", "Biến cố hợp của $A$ và $B$.", "Biến cố đối của $B$."], correct: 2, explanation: "Theo định nghĩa, biến cố '$A$ hoặc $B$ xảy ra' (ít nhất một trong hai biến cố xảy ra) được gọi là biến cố hợp của $A$ và $B$, kí hiệu là $A \\cup B$." },
+        { id: "b28_p1_2", level: "NB", question: "Cho hai biến cố $A$, $B$. Biến cố giao $A$ và $B$ là biến cố:", options: ["Cả $A$ và $B$ cùng xảy ra.", "$A$ hoặc $B$ xảy ra.", "Chỉ $A$ xảy ra.", "Chỉ $B$ xảy ra."], correct: 0, explanation: "Theo định nghĩa, biến cố giao $A \\cap B$ (hay $AB$) là biến cố mà 'Cả $A$ và $B$ cùng xảy ra'." },
+        { id: "b28_p1_3", level: "NB", question: "Hai biến cố $A$ và $B$ được gọi là xung khắc khi và chỉ khi:", options: ["$A \\cup B = \\Omega$", "$A \\cup B = \\emptyset$", "$A \\cap B = \\Omega$", "$A \\cap B = \\emptyset$"], correct: 3, explanation: "Hai biến cố xung khắc là hai biến cố không bao giờ cùng xảy ra, tức là biến cố giao của chúng là tập rỗng: $A \\cap B = \\emptyset$." },
+        { id: "b28_p1_4", level: "NB", question: "Cho hai biến cố $A$ và $B$ độc lập với nhau. Công thức nào sau đây đúng?", options: ["$P(AB) = P(A) + P(B)$", "$P(AB) = P(A) \\times P(B)$", "$P(A \\cup B) = P(A) \\times P(B)$", "$P(A \\cup B) = P(A) + P(B)$"], correct: 1, explanation: "Theo quy tắc nhân xác suất dành cho hai biến cố độc lập, ta có: $P(AB) = P(A) \\times P(B)$." },
+        { id: "b28_p1_5", level: "NB", question: "Cho $A$ và $B$ là hai biến cố xung khắc. Công thức tính xác suất của biến cố hợp $A \\cup B$ là:", options: ["$P(A \\cup B) = P(A) + P(B)$", "$P(A \\cup B) = P(A) \\times P(B)$", "$P(A \\cup B) = P(A) + P(B) - P(AB)$", "$P(A \\cup B) = 1 - P(A) \\times P(B)$"], correct: 0, explanation: "Theo quy tắc cộng cho hai biến cố xung khắc (vì $P(AB) = 0$), ta có: $P(A \\cup B) = P(A) + P(B)$." },
+        { id: "b28_p1_6", level: "NB", question: "Cho $A$ và $B$ là các biến cố bất kì. Khẳng định nào sau đây luôn đúng?", options: ["$P(A \\cup B) = P(A) - P(B)$", "$P(A \\cup B) = P(A) + P(B) + P(AB)$", "$P(A \\cup B) = P(A) + P(B)$", "$P(A \\cup B) = P(A) + P(B) - P(AB)$"], correct: 3, explanation: "Quy tắc cộng xác suất tổng quát áp dụng cho mọi biến cố: $P(A \\cup B) = P(A) + P(B) - P(AB)$." },
+        { id: "b28_p1_7", level: "NB", question: "Cho $A$ là một biến cố. Mối liên hệ giữa $P(A)$ và xác suất của biến cố đối $P(\\overline{A})$ là:", options: ["$P(A) + P(\\overline{A}) = 0$", "$P(A) - P(\\overline{A}) = 1$", "$P(\\overline{A}) = 1 - P(A)$", "$P(A) \\times P(\\overline{A}) = 1$"], correct: 2, explanation: "Tổng xác suất của biến cố $A$ và biến cố đối $\\overline{A}$ luôn bằng 1, suy ra $P(\\overline{A}) = 1 - P(A)$." },
+        { id: "b28_p1_8", level: "NB", question: "Cho $A$ và $B$ là hai biến cố xung khắc. Biết $P(A) = 0,2$ và $P(B) = 0,3$. Tính $P(A \\cup B)$.", options: ["$0,06$", "$0,1$", "$0,5$", "$0,44$"], correct: 2, explanation: "Vì $A$ và $B$ là 2 biến cố xung khắc nên ta có $P(A \\cup B) = P(A) + P(B) = 0,2 + 0,3 = 0,5$." },
+        { id: "b28_p1_9", level: "NB", question: "Cho $A$ và $B$ là hai biến cố độc lập. Biết $P(A) = 0,4$ và $P(B) = 0,5$. Tính $P(AB)$.", options: ["$0,9$", "$0,1$", "$0,2$", "$0,7$"], correct: 2, explanation: "Vì $A$ và $B$ độc lập nên $P(AB) = P(A) \\times P(B) = 0,4 \\times 0,5 = 0,2$." },
+        { id: "b28_p1_10", level: "NB", question: "Nếu biến cố $A \\cup B$ xảy ra thì điều nào sau đây là đúng?", options: ["Chỉ có A xảy ra.", "Chỉ có B xảy ra.", "Cả A và B cùng xảy ra.", "Có ít nhất một trong hai biến cố A hoặc B xảy ra."], correct: 3, explanation: "Biến cố hợp $A \\cup B$ xảy ra khi có ít nhất một trong hai biến cố $A$ hoặc $B$ xảy ra." },
+        { id: "b28_p1_11", level: "NB", question: "Cho $A, B$ là hai biến cố xung khắc. Xác suất của biến cố giao $A \\cap B$ là:", options: ["$1$", "$P(A) + P(B)$", "$0$", "$P(A) \\times P(B)$"], correct: 2, explanation: "Vì $A$ và $B$ xung khắc nên giao của chúng là tập rỗng ($A \\cap B = \\emptyset$), do đó xác suất $P(A \\cap B) = 0$." },
+        { id: "b28_p1_12", level: "NB", question: "Hai xạ thủ bắn mỗi người một viên đạn vào bia. Gọi $A$ là biến cố 'Xạ thủ 1 bắn trúng', $B$ là biến cố 'Xạ thủ 2 bắn trúng'. $A$ và $B$ là hai biến cố:", options: ["Xung khắc.", "Đối nhau.", "Độc lập.", "Không thể."], correct: 2, explanation: "Việc xạ thủ này bắn trúng hay trượt hoàn toàn không ảnh hưởng đến xác suất bắn trúng của xạ thủ kia, nên chúng là hai biến cố độc lập." },
+        { id: "b28_p1_13", level: "NB", question: "Khẳng định nào sau đây là đúng về hai biến cố đối nhau $A$ và $\\overline{A}$?", options: ["Chúng có thể cùng xảy ra.", "Chúng luôn luôn xung khắc.", "Tổng xác suất của chúng có thể nhỏ hơn 1.", "Giao của chúng bằng không gian mẫu."], correct: 1, explanation: "Hai biến cố đối nhau không bao giờ cùng xảy ra nên giao của chúng bằng $\\emptyset$ (luôn xung khắc) và hợp của chúng bằng không gian mẫu $\\Omega$." },
+        { id: "b28_p1_14", level: "NB", question: "Biết $P(A) = 0,6$, $P(B) = 0,3$ và $P(A \\cup B) = 0,9$. Khẳng định nào sau đây ĐÚNG?", options: ["A và B độc lập.", "A và B xung khắc.", "A và B đối nhau.", "A và B là biến cố chắc chắn."], correct: 1, explanation: "Ta thấy $P(A \\cup B) = P(A) + P(B)$ ($0,9 = 0,6 + 0,3$). Điều này chứng tỏ $P(AB) = 0$, vậy $A$ và $B$ xung khắc." },
+        { id: "b28_p1_15", level: "NB", question: "Rút ngẫu nhiên một lá bài từ bộ 52 lá. Gọi $A$ là biến cố 'Rút được lá Cơ', $B$ là biến cố 'Rút được lá Bích'. $A$ và $B$ là:", options: ["Hai biến cố độc lập.", "Hai biến cố xung khắc.", "Hai biến cố đối nhau.", "Hai biến cố giao nhau."], correct: 1, explanation: "Một lá bài không thể vừa mang chất Cơ vừa mang chất Bích cùng một lúc. Do đó, $A$ và $B$ là hai biến cố xung khắc." },
+        
+        // --- THÔNG HIỂU (9 câu) ---
+        { id: "b28_p1_16", level: "TH", question: "Trong lớp có 30 học sinh nam và 15 học sinh nữ, trong đó có 12 nam giỏi và 8 nữ giỏi. Chọn 2 học sinh. Gọi $A$: '2 học sinh được chọn là nam', $B$: '2 học sinh được chọn là học sinh giỏi'. Biến cố $A \\cup B$ là:", options: ["Hai học sinh là nam hoặc là học sinh giỏi.", "Hai học sinh là nam và là học sinh giỏi.", "Hai học sinh không là nam hoặc là học sinh giỏi.", "Hai học sinh là nam hoặc không là học sinh giỏi."], correct: 0, explanation: "Kí hiệu $\\cup$ mang ý nghĩa 'hoặc', nên $A \\cup B$ được phát biểu là 'Hai học sinh được chọn là nam HOẶC là học sinh giỏi'." },
+        { id: "b28_p1_17", level: "TH", question: "Hộp 10 thẻ đánh số từ 1 đến 10. $A$: 'Rút được số nhỏ hơn 5', $B$: 'Rút được số lẻ'. Số phần tử của biến cố $A \\cup B$ là:", options: ["4", "7", "6", "5"], correct: 1, explanation: "Tập hợp $A = \\{1; 2; 3; 4\\}$, tập hợp $B = \\{1; 3; 5; 7; 9\\}$. Hợp của hai tập hợp là $A \\cup B = \\{1; 2; 3; 4; 5; 7; 9\\}$. Có 7 phần tử." },
+        { id: "b28_p1_18", level: "TH", question: "Hộp 20 thẻ đánh số từ 1 đến 20. $A$: 'Thẻ mang số chia hết cho 2', $B$: 'Thẻ mang số chia hết cho 4'. Biến cố giao $A \\cap B$ là:", options: ["Số chia hết cho 8.", "Số chia hết cho 2.", "Số chia hết cho 6.", "Số chia hết cho 4."], correct: 3, explanation: "Giao của tập các số chia hết cho 2 và tập các số chia hết cho 4 chính là tập các số vừa chia hết cho 2 vừa chia hết cho 4 $\\Rightarrow$ Tức là tập các số chia hết cho 4 (bội chung nhỏ nhất)." },
+        { id: "b28_p1_19", level: "TH", question: "Hai xạ thủ $X, Y$ độc lập bắn vào bia. $A$: 'Xạ thủ $X$ bắn trúng', $B$: 'Xạ thủ $Y$ bắn trúng'. Biến cố $\\overline{A}\\overline{B}$ mang ý nghĩa là:", options: ["Xạ thủ X bắn trượt.", "Cả hai xạ thủ cùng bắn trúng.", "Có một người bắn trượt.", "Cả hai xạ thủ đều bắn trượt."], correct: 3, explanation: "Biến cố đối $\\overline{A}$ là '$X$ bắn trượt', $\\overline{B}$ là '$Y$ bắn trượt'. Giao của chúng $\\overline{A}\\overline{B}$ nghĩa là '$X$ bắn trượt VÀ $Y$ cũng bắn trượt'." },
+        { id: "b28_p1_20", level: "TH", question: "Cho hai biến cố $A, B$ độc lập với nhau. Khẳng định nào sau đây là SAI?", options: ["Hai biến cố đối $\\overline{A}$ và $\\overline{B}$ không độc lập.", "Hai biến cố $\\overline{A}$ và $B$ là độc lập.", "Hai biến cố $A$ và $\\overline{B}$ là độc lập.", "Việc xảy ra biến cố $A$ không ảnh hưởng đến xác suất của $B$."], correct: 0, explanation: "Theo tính chất, nếu $A$ và $B$ độc lập thì các cặp $(\\overline{A}, B)$, $(A, \\overline{B})$ và $(\\overline{A}, \\overline{B})$ cũng hoàn toàn độc lập với nhau. Khẳng định A nói không độc lập là sai." },
+        { id: "b28_p1_21", level: "TH", question: "Lớp có 30 học sinh: 18 thích bóng đá, 16 thích cầu lông, 7 thích cả hai môn. Chọn ngẫu nhiên 1 học sinh. Gọi $A$: 'Học sinh thích bóng đá', $B$: 'Học sinh thích cầu lông'. Biến cố 'Học sinh KHÔNG thích môn nào' được biểu diễn là:", options: ["$A \\cap \\overline{B}$", "$A \\cap B$", "$\\overline{A} \\cup \\overline{B}$", "$\\overline{A} \\cap \\overline{B}$"], correct: 3, explanation: "Học sinh không thích môn nào tức là Không thích bóng đá ($\\overline{A}$) VÀ Không thích cầu lông ($\\overline{B}$). Do đó, biến cố biểu diễn là $\\overline{A} \\cap \\overline{B}$." },
+        { id: "b28_p1_22", level: "TH", question: "Gieo 2 con xúc xắc. Gọi $A$: 'Tổng số chấm xuất hiện bằng 6', $C$: 'Có ít nhất một con xúc xắc ra mặt 1 chấm'. Tập hợp các kết quả của biến cố $A \\cap C$ là:", options: ["$\\{(1;5)\\}$", "$\\{(5;1); (1;5); (1;1)\\}$", "$\\{(1;1)\\}$", "$\\{(1;5); (5;1)\\}$"], correct: 3, explanation: "Tập hợp $A = \\{(1;5); (5;1); (2;4); (4;2); (3;3)\\}$. Tập hợp $C$ chứa các cặp có xuất hiện số 1. Phần tử chung của cả hai tập hợp chỉ có $\\{(1;5); (5;1)\\}$." },
+        { id: "b28_p1_23", level: "TH", question: "Hai bạn $M, N$ cùng ném bóng vào rổ. Gọi $A$: 'Ít nhất một bạn ném trúng', $B$: 'Cả hai bạn đều ném trúng'. Biểu diễn $A, B$ theo hai biến cố $M$ (M ném trúng) và $N$ (N ném trúng) là:", options: ["$A=M \\cup N; B=N \\cup M$", "$A=MN; B=M \\cup N$", "$A=M \\cup N; B=MN$", "$A=MN; B=M$"], correct: 2, explanation: "Ít nhất một bạn ném trúng là phép hợp ($A = M \\cup N$). Cả 2 cùng ném trúng là phép giao ($B = M \\cap N$ hay $MN$)." },
+        { id: "b28_p1_24", level: "TH", question: "Một hộp chứa 15 thẻ từ 1 đến 15. Gọi $A$ là biến cố: 'Rút được thẻ mang số lẻ'. Biến cố nào dưới đây là xung khắc với biến cố $A$?", options: ["Thẻ rút được mang số chia hết cho 3.", "Thẻ rút được mang số chia hết cho 4.", "Thẻ rút được mang số chia hết cho 5.", "Thẻ rút được mang số nhỏ hơn 10."], correct: 1, explanation: "Một số đã là số lẻ thì chắc chắn không thể chia hết cho 4. Giao của biến cố 'số lẻ' và 'chia hết cho 4' bằng $\\emptyset$, nên chúng xung khắc." },
+        
+        // --- VẬN DỤNG (6 câu) ---
+        { id: "b28_p1_25", level: "VD", question: "Một hộp có 10 viên bi gồm: 4 đỏ, 3 xanh, 2 vàng, 1 trắng. Lấy ngẫu nhiên 2 viên bi. Xác suất để 2 viên bi lấy ra CÙNG MÀU là:", options: ["$\\frac{2}{9}$", "$\\frac{1}{9}$", "$\\frac{4}{9}$", "$\\frac{1}{3}$"], correct: 0, explanation: "Xác suất lấy 2 bi cùng màu $P = P(2\\ đỏ) + P(2\\ xanh) + P(2\\ vàng) = \\frac{C_4^2 + C_3^2 + C_2^2}{C_{10}^2} = \\frac{6+3+1}{45} = \\frac{10}{45} = \\frac{2}{9}$." },
+        { id: "b28_p1_26", level: "VD", question: "Hộp chứa 8 quả cầu trắng và 12 quả cầu đen. Lấy ngẫu nhiên 2 quả. Xác suất để 2 quả cầu CÙNG MÀU là:", options: ["$\\frac{47}{190}$", "$\\frac{81}{95}$", "$\\frac{47}{95}$", "$\\frac{14}{95}$"], correct: 2, explanation: "Xác suất cùng màu: $P = \\frac{C_8^2 + C_{12}^2}{C_{20}^2} = \\frac{28 + 66}{190} = \\frac{94}{190} = \\frac{47}{95}$." },
+        { id: "b28_p1_27", level: "VD", question: "Lớp có 60 sinh viên: 40 bạn học tiếng Anh, 30 bạn học tiếng Pháp, 20 bạn học cả hai ngôn ngữ. Xác suất để chọn ngẫu nhiên 1 sinh viên học tiếng Anh HOẶC tiếng Pháp là:", options: ["$\\frac{1}{2}$", "$\\frac{1}{3}$", "$\\frac{1}{6}$", "$\\frac{5}{6}$"], correct: 3, explanation: "Gọi A là học Anh, B là học Pháp. Áp dụng quy tắc cộng: $P(A \\cup B) = P(A) + P(B) - P(AB) = \\frac{40}{60} + \\frac{30}{60} - \\frac{20}{60} = \\frac{50}{60} = \\frac{5}{6}$." },
+        { id: "b28_p1_28", level: "VD", question: "Hai người $A$ và $B$ bắn súng độc lập. Xác suất bắn trúng của $A$ là 0,8; của $B$ là 0,7. Xác suất để có ĐÚNG 1 người bắn trúng bia là:", options: ["$0,56$", "$0,06$", "$0,38$", "$0,94$"], correct: 2, explanation: "Đúng 1 người trúng xảy ra khi ($A$ trúng, $B$ trượt) HOẶC ($A$ trượt, $B$ trúng). $P = P(A\\overline{B}) + P(\\overline{A}B) = 0,8 \\times 0,3 + 0,2 \\times 0,7 = 0,24 + 0,14 = 0,38$." },
+        { id: "b28_p1_29", level: "VD", question: "Ba xạ thủ độc lập cùng bắn vào một tấm bia. Xác suất bắn trúng lần lượt là 0,7; 0,6; 0,5. Xác suất để CẢ BA người đều bắn trượt là:", options: ["$0,21$", "$0,94$", "$0,06$", "$0,5$"], correct: 2, explanation: "Xác suất trượt của 3 người lần lượt là $1-0,7=0,3$; $1-0,6=0,4$; $1-0,5=0,5$. Vì độc lập nên xác suất cùng trượt $P(\\overline{A}\\overline{B}\\overline{C}) = 0,3 \\times 0,4 \\times 0,5 = 0,06$." },
+        { id: "b28_p1_30", level: "VD", question: "Cho hai biến cố $A, B$ thỏa mãn $P(A)=0,3$; $P(B)=0,6$ và $P(A \\cup B)=0,7$. Xác suất của biến cố giao $AB$ bằng:", options: ["$0,2$", "$0,3$", "$0,4$", "$0,65$"], correct: 0, explanation: "Áp dụng công thức cộng xác suất: $P(A \\cup B) = P(A) + P(B) - P(AB) \\Rightarrow 0,7 = 0,3 + 0,6 - P(AB) \\Rightarrow P(AB) = 0,2$." }
+    ],
+    part2: [
+        // --- 8 CÂU ĐÚNG/SAI ---
+        {
+            id: "b28_p2_1", level: "NB", question: "Đánh giá các mệnh đề về các biến cố trong phép thử:",
+            items: [
+                { text: "Nếu $A$ và $B$ là hai biến cố độc lập thì $P(AB) = P(A) \\times P(B)$.", isTrue: true },
+                { text: "Nếu $A$ và $B$ xung khắc thì $P(AB) = 0$.", isTrue: true },
+                { text: "Với mọi biến cố $A$ và $B$ ta luôn có $P(A \\cup B) = P(A) + P(B)$.", isTrue: false },
+                { text: "Biến cố đối của $A$ được kí hiệu là $\\overline{A}$ và $P(\\overline{A}) = 1 - P(A)$.", isTrue: true }
+            ],
+            explanation: `
+                <ul class='expl-list'>
+                    <li><b>a) Đúng:</b> Đây là hệ quả và định nghĩa chuẩn của hai biến cố độc lập.</li>
+                    <li><b>b) Đúng:</b> Hai biến cố xung khắc không bao giờ xảy ra đồng thời ($A \\cap B = \\emptyset$), do đó xác suất giao của chúng bằng 0.</li>
+                    <li><b>c) Sai:</b> Công thức này chỉ đúng khi $A$ và $B$ xung khắc. Công thức tổng quát cho mọi biến cố phải là $P(A \\cup B) = P(A) + P(B) - P(AB)$.</li>
+                    <li><b>d) Đúng:</b> Đây là công thức cơ bản tính xác suất của biến cố đối.</li>
+                </ul>`
+        },
+        {
+            id: "b28_p2_2", level: "NB", question: "Gieo một con xúc xắc cân đối. Xét các biến cố $A$: 'Số chấm xuất hiện là số chẵn', $B$: 'Số chấm xuất hiện là số lẻ', $C$: 'Số chấm xuất hiện chia hết cho 3'.",
+            items: [
+                { text: "Hai biến cố $A$ và $B$ xung khắc với nhau.", isTrue: true },
+                { text: "Hai biến cố $A$ và $C$ xung khắc với nhau.", isTrue: false },
+                { text: "Xác suất của biến cố $A$ là $\\frac{1}{2}$.", isTrue: true },
+                { text: "Biến cố $A \\cup B$ chính là biến cố chắc chắn $\\Omega$.", isTrue: true }
+            ],
+            explanation: `
+                <ul class='expl-list'>
+                    <li><b>a) Đúng:</b> Một mặt xúc xắc không thể vừa là số chẵn vừa là số lẻ $\\Rightarrow A \\cap B = \\emptyset$. Chúng hoàn toàn xung khắc.</li>
+                    <li><b>b) Sai:</b> Mặt 6 chấm vừa là số chẵn vừa chia hết cho 3 $\\Rightarrow A \\cap C = \\{6\\} \\ne \\emptyset$. Do đó, chúng không xung khắc.</li>
+                    <li><b>c) Đúng:</b> Các mặt chẵn là $\\{2; 4; 6\\}$. $P(A) = \\frac{3}{6} = \\frac{1}{2}$.</li>
+                    <li><b>d) Đúng:</b> Tập hợp $\\{chẵn\\} \\cup \\{lẻ\\} = \\{1; 2; 3; 4; 5; 6\\} = \\Omega$. Đây là không gian mẫu, hay còn gọi là biến cố chắc chắn.</li>
+                </ul>`
+        },
+        {
+            id: "b28_p2_3", level: "NB", question: "Rút ngẫu nhiên 1 lá bài từ bộ 52 lá chuẩn. Gọi $A$: 'Rút được lá bài màu đỏ', $B$: 'Rút được lá bài chất Cơ'.",
+            items: [
+                { text: "Xác suất $P(A) = \\frac{1}{2}$.", isTrue: true },
+                { text: "Xác suất $P(B) = \\frac{1}{4}$.", isTrue: true },
+                { text: "Biến cố $A$ và $B$ xung khắc với nhau.", isTrue: false },
+                { text: "Hai biến cố $A$ và $B$ độc lập với nhau.", isTrue: false }
+            ],
+            explanation: `
+                <ul class='expl-list'>
+                    <li><b>a) Đúng:</b> Bộ bài có 26 lá màu đỏ trên tổng số 52 lá. $P(A) = \\frac{26}{52} = \\frac{1}{2}$.</li>
+                    <li><b>b) Đúng:</b> Bộ bài có 13 lá chất Cơ trên tổng số 52 lá. $P(B) = \\frac{13}{52} = \\frac{1}{4}$.</li>
+                    <li><b>c) Sai:</b> Lá bài rút được có thể vừa là lá đỏ vừa mang chất Cơ (thực chất mọi lá Cơ đều là màu đỏ). Do đó giao của chúng không rỗng, không hề xung khắc.</li>
+                    <li><b>d) Sai:</b> Giao của A và B ($AB$) là biến cố rút được lá bài chất Cơ (vì mọi lá Cơ đều màu đỏ). $P(AB) = P(Cơ) = \\frac{1}{4}$. Tuy nhiên $P(A) \\times P(B) = \\frac{1}{2} \\times \\frac{1}{4} = \\frac{1}{8}$. Vì $\\frac{1}{4} \\ne \\frac{1}{8}$ nên hai biến cố này không độc lập.</li>
+                </ul>`
+        },
+        {
+            id: "b28_p2_4", level: "NB", question: "Cho 2 biến cố $A, B$ độc lập với nhau. Biết $P(A) = 0,5$ và $P(B) = 0,4$.",
+            items: [
+                { text: "Xác suất $P(AB) = 0,2$.", isTrue: true },
+                { text: "Xác suất $P(A \\cup B) = 0,9$.", isTrue: false },
+                { text: "Xác suất $P(A \\cup B) = 0,7$.", isTrue: true },
+                { text: "Biến cố $\\overline{A}$ và $\\overline{B}$ cũng độc lập với nhau.", isTrue: true }
+            ],
+            explanation: `
+                <ul class='expl-list'>
+                    <li><b>a) Đúng:</b> Vì hai biến cố độc lập nên $P(AB) = P(A) \\times P(B) = 0,5 \\times 0,4 = 0,2$.</li>
+                    <li><b>b) Sai:</b> $P(A \\cup B) = P(A) + P(B) - P(AB) = 0,5 + 0,4 - 0,2 = 0,7$ (không phải 0,9). Bằng 0,9 chỉ khi 2 biến cố này xung khắc, mà ở đây giao của chúng bằng 0,2.</li>
+                    <li><b>c) Đúng:</b> Như đã chứng minh ở ý b, kết quả chính xác là 0,7.</li>
+                    <li><b>d) Đúng:</b> Theo tính chất cơ bản, nếu $A$ và $B$ độc lập thì các biến cố đối của chúng cũng hoàn toàn độc lập với nhau.</li>
+                </ul>`
+        },
+        {
+            id: "b28_p2_5", level: "TH", question: "Một hộp đựng 30 tấm thẻ được đánh số từ 1 đến 30. Lấy ngẫu nhiên một tấm thẻ, gọi $A$ là biến cố 'Thẻ rút ra mang số chia hết cho 4', $B$ là 'Thẻ rút ra mang số chia hết cho 3'.",
+            items: [
+                { text: "Hai biến cố $A$ và $B$ xung khắc.", isTrue: false },
+                { text: "Xác suất $P(A) = \\frac{1}{3}$.", isTrue: false },
+                { text: "Xác suất $P(AB) = \\frac{1}{15}$.", isTrue: true },
+                { text: "Xác suất $P(A \\cup B) = \\frac{1}{2}$.", isTrue: true }
+            ],
+            explanation: `
+                <ul class='expl-list'>
+                    <li><b>a) Sai:</b> Giao của tập $A$ và $B$ ($A \\cap B$) là các số vừa chia hết cho 4 vừa chia hết cho 3 $\\Rightarrow$ chia hết cho 12. Có số 12 và 24 thỏa mãn, nên không gian giao khác rỗng $\\Rightarrow$ Không xung khắc.</li>
+                    <li><b>b) Sai:</b> Từ 1 đến 30 có 7 số chia hết cho 4 $\\{4, 8, 12, 16, 20, 24, 28\\}$. Do đó $P(A) = \\frac{7}{30}$ (không phải $\\frac{1}{3}$).</li>
+                    <li><b>c) Đúng:</b> Biến cố giao $AB$ là số chia hết cho 12, có 2 kết quả là $\\{12, 24\\}$. Xác suất $P(AB) = \\frac{2}{30} = \\frac{1}{15}$.</li>
+                    <li><b>d) Đúng:</b> Có 10 số chia hết cho 3 nên $P(B) = \\frac{10}{30}$. Áp dụng công thức cộng: $P(A \\cup B) = \\frac{7}{30} + \\frac{10}{30} - \\frac{2}{30} = \\frac{15}{30} = \\frac{1}{2}$.</li>
+                </ul>`
+        },
+        {
+            id: "b28_p2_6", level: "TH", question: "Một lớp học có 40 học sinh: 18 học sinh thích bóng đá ($A$), 10 học sinh thích bóng chuyền ($B$) và 6 học sinh thích cả hai môn.",
+            items: [
+                { text: "Hai biến cố $A$ và $B$ xung khắc.", isTrue: false },
+                { text: "Xác suất $P(A) = \\frac{9}{20}$ và $P(B) = \\frac{1}{4}$.", isTrue: true },
+                { text: "Xác suất $P(AB) = \\frac{3}{20}$.", isTrue: true },
+                { text: "Xác suất học sinh thích ít nhất một môn là $P(A \\cup B) = \\frac{11}{20}$.", isTrue: true }
+            ],
+            explanation: `
+                <ul class='expl-list'>
+                    <li><b>a) Sai:</b> Có 6 học sinh thích cả hai môn nên biến cố giao khác tập rỗng, do đó hai biến cố này không xung khắc.</li>
+                    <li><b>b) Đúng:</b> Tính xác suất: $P(A) = \\frac{18}{40} = \\frac{9}{20}$ và $P(B) = \\frac{10}{40} = \\frac{1}{4}$.</li>
+                    <li><b>c) Đúng:</b> Số bạn thích cả 2 môn là 6, do đó xác suất giao $P(AB) = \\frac{6}{40} = \\frac{3}{20}$.</li>
+                    <li><b>d) Đúng:</b> Thích ít nhất một môn là biến cố hợp. $P(A \\cup B) = P(A) + P(B) - P(AB) = \\frac{9}{20} + \\frac{1}{4} - \\frac{3}{20} = \\frac{9}{20} + \\frac{5}{20} - \\frac{3}{20} = \\frac{11}{20}$.</li>
+                </ul>`
+        },
+        {
+            id: "b28_p2_7", level: "VD", question: "Hộp đựng 40 viên bi: 20 đỏ ($D$), 10 xanh ($X$), 6 vàng ($V$) và 4 trắng ($T$). Lấy ngẫu nhiên cùng lúc 2 viên bi.",
+            items: [
+                { text: "Biến cố $D \\cup X \\cup V \\cup T$ chính là biến cố lấy được 2 viên bi cùng màu.", isTrue: true },
+                { text: "Hai biến cố lấy 2 bi đỏ ($D$) và lấy 2 bi xanh ($X$) không xung khắc.", isTrue: false },
+                { text: "Số phần tử $n(D) = 190$.", isTrue: true },
+                { text: "Xác suất lấy được 2 bi cùng màu là $\\frac{64}{195}$.", isTrue: true }
+            ],
+            explanation: `
+                <ul class='expl-list'>
+                    <li><b>a) Đúng:</b> Biến cố lấy được 2 bi cùng màu tức là lấy được cùng đỏ ($D$) HOẶC cùng xanh ($X$) HOẶC cùng vàng ($V$) HOẶC cùng trắng ($T$). Phép hợp thể hiện chữ 'hoặc'.</li>
+                    <li><b>b) Sai:</b> Lấy 2 viên bi ngẫu nhiên thì không thể nào xảy ra hiện tượng vừa được 2 bi đỏ và lại vừa được 2 bi xanh cùng lúc $\\Rightarrow$ Chúng tuyệt đối xung khắc với nhau. Lệnh 'không xung khắc' là sai.</li>
+                    <li><b>c) Đúng:</b> Số cách lấy được 2 bi đỏ từ 20 bi đỏ là tổ hợp chập 2: $C_{20}^2 = 190$.</li>
+                    <li><b>d) Đúng:</b> KGM $C_{40}^2 = 780$. Số kết quả 2 bi cùng màu là $C_{20}^2 + C_{10}^2 + C_6^2 + C_4^2 = 190 + 45 + 15 + 6 = 256$. Xác suất $P = \\frac{256}{780} = \\frac{64}{195}$.</li>
+                </ul>`
+        },
+        {
+            id: "b28_p2_8", level: "VD", question: "Có 2 túi bi. Túi X chứa 3 bi trắng và 2 bi đỏ. Túi Y chứa 1 bi trắng và 3 bi đỏ. Người ta lấy ngẫu nhiên từ mỗi túi 1 viên bi.",
+            items: [
+                { text: "Xác suất lấy được bi trắng từ túi X là $\\frac{3}{5}$.", isTrue: true },
+                { text: "Xác suất lấy được bi trắng từ túi Y là $\\frac{1}{3}$.", isTrue: false },
+                { text: "Xác suất để 2 viên bi lấy ra CÙNG MÀU ĐỎ là $\\frac{3}{10}$.", isTrue: true },
+                { text: "Xác suất để 2 viên bi lấy ra CÙNG MÀU là $\\frac{9}{20}$.", isTrue: true }
+            ],
+            explanation: `
+                <ul class='expl-list'>
+                    <li><b>a) Đúng:</b> Túi X có tổng 5 bi (3 trắng, 2 đỏ). Xác suất lấy bi trắng là $\\frac{3}{5}$.</li>
+                    <li><b>b) Sai:</b> Túi Y có tổng 4 bi (1 trắng, 3 đỏ). Xác suất lấy bi trắng phải là $\\frac{1}{4}$ (không phải $\\frac{1}{3}$).</li>
+                    <li><b>c) Đúng:</b> Vì hai túi độc lập, xác suất cùng đỏ = Xác suất Đỏ(X) $\\times$ Xác suất Đỏ(Y) = $\\frac{2}{5} \\times \\frac{3}{4} = \\frac{6}{20} = \\frac{3}{10}$.</li>
+                    <li><b>d) Đúng:</b> Xác suất cùng trắng = Trắng(X) $\\times$ Trắng(Y) = $\\frac{3}{5} \\times \\frac{1}{4} = \\frac{3}{20}$. Xác suất cùng màu = Xác suất cùng Đỏ + Xác suất cùng Trắng = $\\frac{6}{20} + \\frac{3}{20} = \\frac{9}{20}$.</li>
+                </ul>`
+        }
+    ],
+    part3: [
+        // --- 12 CÂU TRẢ LỜI NGẮN ---
+        { id: "b28_p3_1", level: "NB", question: "Cho hai biến cố độc lập $A$ và $B$. Biết $P(A) = 0,3$ và $P(B) = 0,4$. Tính xác suất giao $P(AB)$.", keywords: ["0.12", "0,12"], explanation: "Với 2 biến cố độc lập, ta áp dụng quy tắc nhân xác suất: $P(AB) = P(A) \\times P(B) = 0,3 \\times 0,4 = 0,12$." },
+        { id: "b28_p3_2", level: "NB", question: "Cho hai biến cố xung khắc $A$ và $B$. Biết $P(A) = 0,2$ và $P(B) = 0,5$. Tính xác suất hợp $P(A \\cup B)$.", keywords: ["0.7", "0,7"], explanation: "Với 2 biến cố xung khắc, giao của chúng bằng $\\emptyset$ (xác suất bằng 0). Áp dụng quy tắc cộng: $P(A \\cup B) = P(A) + P(B) = 0,2 + 0,5 = 0,7$." },
+        { id: "b28_p3_3", level: "NB", question: "Gieo 2 đồng xu. Gọi $A$: 'Lần 1 xuất hiện sấp', $B$: 'Lần 2 xuất hiện ngửa'. Biến cố $A \\cup B$ có bao nhiêu phần tử?", keywords: ["3", "ba"], explanation: "KGM $\\Omega = \\{SS; SN; NS; NN\\}$. Biến cố $A = \\{SS; SN\\}$, biến cố $B = \\{SN; NN\\}$. Hợp của hai tập hợp $A \\cup B = \\{SS; SN; NN\\}$. Có tổng cộng 3 phần tử." },
+        { id: "b28_p3_4", level: "NB", question: "Gieo 1 xúc xắc. Gọi $A$: 'Số chấm xuất hiện chia hết cho 2', $B$: 'Số chấm xuất hiện chia hết cho 3'. Giao $A \\cap B$ có bao nhiêu phần tử?", keywords: ["1", "một"], explanation: "Số chấm chia hết cho 2 và chia hết cho 3 tức là số chấm đó phải chia hết cho 6. Trên con xúc xắc chỉ có duy nhất mặt 6 là thỏa mãn. Số lượng: 1 phần tử." },
+        { id: "b28_p3_5", level: "NB", question: "Rút 1 lá bài từ bộ 52 lá. Gọi $A$: 'Rút được lá Át', $B$: 'Rút được lá K'. Tính xác suất $P(A \\cup B)$ (Viết dưới dạng phân số tối giản a/b).", keywords: ["2/13"], explanation: "Vì 1 lá bài không thể vừa là Át vừa là K nên $A$ và $B$ là hai biến cố xung khắc. $P(A \\cup B) = P(A) + P(B) = \\frac{4}{52} + \\frac{4}{52} = \\frac{8}{52} = \\frac{2}{13}$." },
+        { id: "b28_p3_6", level: "NB", question: "Cho $P(A \\cup B) = 0,8$, $P(A) = 0,5$, $P(B) = 0,4$. Tính xác suất của biến cố giao $P(AB)$.", keywords: ["0.1", "0,1"], explanation: "Áp dụng công thức cộng xác suất: $P(A \\cup B) = P(A) + P(B) - P(AB) \\Rightarrow 0,8 = 0,5 + 0,4 - P(AB) \\Rightarrow P(AB) = 0,1$." },
+        { id: "b28_p3_7", level: "TH", question: "Cho hai biến cố $A$ và $B$ xung khắc với nhau. Biết $P(A) = \\frac{1}{5}$ và $P(A \\cup B) = \\frac{1}{3}$. Tính $P(B)$ (Làm tròn đến hàng phần trăm, ví dụ: 0.12).", keywords: ["0.13", "0,13"], explanation: "Vì xung khắc nên $P(A \\cup B) = P(A) + P(B) \\Rightarrow P(B) = \\frac{1}{3} - \\frac{1}{5} = \\frac{2}{15} \\approx 0,1333... \\approx 0,13$." },
+        { id: "b28_p3_8", level: "TH", question: "Hộp có 20 thẻ đánh số từ 1 đến 20. Chọn ngẫu nhiên 1 thẻ. Gọi $A$: 'Thẻ mang số chia hết 6', $B$: 'Thẻ mang số chia hết 5'. Xác suất để thẻ chia hết cho 6 hoặc 5 là phân số tối giản $\\frac{a}{b}$. Tính tổng $a+b$.", keywords: ["27", "hai bảy", "hai mươi bảy"], explanation: "Tập hợp $A = \\{6; 12; 18\\}$ (3 thẻ). Tập hợp $B = \\{5; 10; 15; 20\\}$ (4 thẻ). Giao $A \\cap B = \\emptyset$ (không có số nào chia hết cho 30 trong khoảng 20). Xác suất $P = \\frac{3+4}{20} = \\frac{7}{20}$. Suy ra $a=7, b=20 \\Rightarrow a+b=27$." },
+        { id: "b28_p3_9", level: "TH", question: "Lớp có 41 học sinh: 23 bạn thích Toán, 11 bạn thích Văn, 4 bạn thích cả 2 môn. Chọn ngẫu nhiên 1 bạn. Xác suất để chọn được bạn thích Toán HOẶC thích Văn là bao nhiêu (Làm tròn kết quả đến hàng phần trăm)?", keywords: ["0.73", "0,73"], explanation: "Áp dụng công thức cộng xác suất: $P(\\text{Toán} \\cup \\text{Văn}) = P(\\text{Toán}) + P(\\text{Văn}) - P(\\text{Toán} \\cap \\text{Văn}) = \\frac{23}{41} + \\frac{11}{41} - \\frac{4}{41} = \\frac{30}{41} \\approx 0,7317... \\approx 0,73$." },
+        { id: "b28_p3_10", level: "TH", question: "Hộp có 5 bi đỏ và 6 bi xanh. Lấy ngẫu nhiên 2 bi. Xác suất để lấy được 2 bi cùng màu là bao nhiêu (Làm tròn kết quả đến hàng phần trăm)?", keywords: ["0.45", "0,45"], explanation: "Xác suất lấy 2 bi cùng màu $P = \\frac{C_5^2 + C_6^2}{C_{11}^2} = \\frac{10+15}{55} = \\frac{25}{55} = \\frac{5}{11} \\approx 0,4545... \\approx 0,45$." },
+        { id: "b28_p3_11", level: "VD", question: "Trong một lớp, có 95% học sinh thích môn Toán, 62% thích môn Sử và 59% thích cả hai môn. Tính tỉ lệ phần trăm học sinh KHÔNG thích cả hai môn này (Nhập kết quả là số tự nhiên không chứa kí hiệu %).", keywords: ["2", "hai"], explanation: "Xác suất học sinh thích ít nhất một môn: $P(\\text{Toán} \\cup \\text{Sử}) = 95\\% + 62\\% - 59\\% = 98\\%$. Xác suất học sinh KHÔNG thích môn nào là phần bù: $100\\% - 98\\% = 2\\%$." },
+        { id: "b28_p3_12", level: "VD", question: "Lớp 45 học sinh: 23 giỏi Toán, 25 giỏi Anh, 17 giỏi Văn. Có 13 bạn giỏi Toán+Anh, 8 bạn giỏi Toán+Văn, 10 bạn giỏi Anh+Văn. Biết có 5 bạn không giỏi môn nào. Xác suất để chọn ngẫu nhiên 1 học sinh giỏi CẢ 3 MÔN là bao nhiêu (Làm tròn đến hàng phần trăm)?", keywords: ["0.13", "0,13"], explanation: "Gọi T, A, V là tập hợp học sinh giỏi Toán, Anh, Văn. Học sinh giỏi ít nhất 1 môn là $45 - 5 = 40$ bạn $\\Rightarrow P(T \\cup A \\cup V) = \\frac{40}{45}$. Công thức bao hàm loại trừ: $40 = 23 + 25 + 17 - 13 - 8 - 10 + n(T \\cap A \\cap V)$. Giải phương trình: $40 = 65 - 31 + n(T \\cap A \\cap V) \\Rightarrow n(T \\cap A \\cap V) = 40 - 34 = 6$ bạn giỏi cả 3 môn. Xác suất chọn được là $P = \\frac{6}{45} = \\frac{2}{15} \\approx 0,1333... \\approx 0,13$." }
+    ]
+        };
+
+        // Trạng thái hệ thống
+        let currentTest = { part1: [], part2: [], part3: [] };
+        let currentPartIndex = 1;
+        let currentQuestionIdx = 0;
+        let score = 0;
+        let currentQuestionGlobalIndex = 1;
+        const TEST_TOTAL_QUESTIONS = 22; // 12 + 4 + 6
+
+        // Generator đề thi không trùng
+        function generateTest() {
+            let prevIds = JSON.parse(localStorage.getItem('prevTestIdsKNTT11') || '[]');
+            
+            function sampleQuestions(pool, count, prevIdList) {
+                let unused = pool.filter(q => !prevIdList.includes(q.id)).sort(() => 0.5 - Math.random());
+                let used = pool.filter(q => prevIdList.includes(q.id)).sort(() => 0.5 - Math.random());
+                let res = [];
+                while(res.length < count && unused.length > 0) res.push(unused.pop());
+                while(res.length < count && used.length > 0) res.push(used.pop());
+                return res;
+            }
+
+            // Part 1: 12 câu (6 NB, 4 TH, 2 VD)
+            currentTest.part1 = [
+                ...sampleQuestions(bankData.part1.filter(q => q.level === 'NB'), 6, prevIds),
+                ...sampleQuestions(bankData.part1.filter(q => q.level === 'TH'), 4, prevIds),
+                ...sampleQuestions(bankData.part1.filter(q => q.level === 'VD'), 2, prevIds)
+            ].sort(() => 0.5 - Math.random());
+
+            // Part 2: 4 câu (2 NB, 1 TH, 1 VD)
+            currentTest.part2 = [
+                ...sampleQuestions(bankData.part2.filter(q => q.level === 'NB'), 2, prevIds),
+                ...sampleQuestions(bankData.part2.filter(q => q.level === 'TH'), 1, prevIds),
+                ...sampleQuestions(bankData.part2.filter(q => q.level === 'VD'), 1, prevIds)
+            ].sort(() => 0.5 - Math.random());
+
+            // Part 3: 6 câu (3 NB, 2 TH, 1 VD)
+            currentTest.part3 = [
+                ...sampleQuestions(bankData.part3.filter(q => q.level === 'NB'), 3, prevIds),
+                ...sampleQuestions(bankData.part3.filter(q => q.level === 'TH'), 2, prevIds),
+                ...sampleQuestions(bankData.part3.filter(q => q.level === 'VD'), 1, prevIds)
+            ].sort(() => 0.5 - Math.random());
+
+            let newIds = [
+                ...currentTest.part1.map(q=>q.id), 
+                ...currentTest.part2.map(q=>q.id), 
+                ...currentTest.part3.map(q=>q.id)
+            ];
+            localStorage.setItem('prevTestIdsKNTT11', JSON.stringify(newIds));
+            
+            currentPartIndex = 1;
+            currentQuestionIdx = 0;
+            score = 0;
+            currentQuestionGlobalIndex = 1;
+        }
+
+        const container = document.getElementById('game-container');
+        const nextBtn = document.getElementById('next-btn');
+        const hintBtn = document.getElementById('hint-btn');
+        const scoreDisplay = document.getElementById('score');
+        const progressBar = document.getElementById('progress-bar');
+        const partTitle = document.getElementById('part-title');
+        const qCounter = document.getElementById('question-counter');
+
+        function renderQuestion() {
+            container.innerHTML = '';
+            nextBtn.classList.add('hidden');
+            hintBtn.classList.add('hidden');
+            
+            let q;
+            if (currentPartIndex === 1) {
+                partTitle.innerText = "Phần 1: Trắc nghiệm (0.25Đ/Câu)";
+                partTitle.className = "text-sky-600 bg-sky-50 px-4 py-1 rounded-full border border-sky-100";
+                q = currentTest.part1[currentQuestionIdx];
+                renderPart1(q);
+            } else if (currentPartIndex === 2) {
+                partTitle.innerText = "Phần 2: Đúng/Sai (Tối đa 1.0Đ/Câu)";
+                partTitle.className = "text-indigo-600 bg-indigo-50 px-4 py-1 rounded-full border border-indigo-100";
+                q = currentTest.part2[currentQuestionIdx];
+                renderPart2(q);
+            } else {
+                partTitle.innerText = "Phần 3: Trả lời ngắn (0.5Đ/Câu)";
+                partTitle.className = "text-blue-600 bg-blue-50 px-4 py-1 rounded-full border border-blue-100";
+                q = currentTest.part3[currentQuestionIdx];
+                renderPart3(q);
+            }
+            if (window.MathJax && typeof window.MathJax.typeset === 'function') {
+                MathJax.typeset();
+            }
+        }
+
+        function renderPart1(q) {
+            const html = `
+                <div class="animate__animated animate__fadeIn">
+                    <div class="mb-6 pb-4 border-b border-slate-100 flex justify-between items-start">
+                        <p class="text-xl font-bold text-slate-800 leading-relaxed pr-4">Câu ${currentQuestionGlobalIndex}: ${q.question}</p>
+                        <span class="bg-sky-100 text-sky-800 text-xs font-bold px-2 py-1 rounded whitespace-nowrap">${q.level}</span>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        ${q.options.map((opt, i) => `
+                            <button onclick="checkPart1(${i})" class="opt-btn group flex items-center p-4 bg-white border-2 border-slate-200 rounded-2xl hover:border-sky-500 hover:bg-sky-50 transition-all font-medium text-left">
+                                <span class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex justify-center items-center font-bold mr-3 group-hover:bg-sky-600 group-hover:text-white transition-colors">${String.fromCharCode(65 + i)}</span>
+                                <span class="flex-1">${opt}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            container.innerHTML = html;
+        }
+
+        function checkPart1(idx) {
+            const q = currentTest.part1[currentQuestionIdx];
+            const btns = document.querySelectorAll('.opt-btn');
+            btns.forEach(b => {
+                b.disabled = true;
+                b.classList.remove('hover:border-sky-500', 'hover:bg-sky-50');
+            });
+            
+            if (idx === q.correct) {
+                btns[idx].classList.add('bg-emerald-50', 'border-emerald-500');
+                btns[idx].querySelector('span').classList.add('bg-emerald-500', 'text-white');
+                score += 0.25; 
+            } else {
+                btns[idx].classList.add('bg-rose-50', 'border-rose-500');
+                btns[idx].querySelector('span').classList.add('bg-rose-500', 'text-white');
+                
+                btns[q.correct].classList.add('bg-emerald-50', 'border-emerald-500');
+                btns[q.correct].querySelector('span').classList.add('bg-emerald-500', 'text-white');
+            }
+            showExplanation(q.explanation);
+        }
+
+        function renderPart2(q) {
+            const html = `
+                <div class="animate__animated animate__fadeIn">
+                    <div class="mb-6 pb-4 border-b border-slate-100 flex justify-between items-start">
+                        <p class="text-xl font-bold text-slate-800 leading-relaxed pr-4">Câu ${currentQuestionGlobalIndex}: ${q.question}</p>
+                        <span class="bg-indigo-100 text-indigo-800 text-xs font-bold px-2 py-1 rounded whitespace-nowrap">${q.level}</span>
+                    </div>
+                    <div class="space-y-4">
+                        ${q.items.map((item, i) => `
+                            <div class="flex flex-col md:flex-row md:items-center justify-between p-4 bg-slate-50 rounded-2xl border border-slate-200">
+                                <span class="flex-1 mb-3 md:mb-0 md:mr-4 font-medium">${String.fromCharCode(97 + i)}) ${item.text}</span>
+                                <div class="flex gap-2 min-w-max">
+                                    <button onclick="selectPart2(${i}, true)" class="ds-btn ds-btn-${i}-true px-6 py-2 rounded-xl border-2 border-slate-300 font-bold hover:bg-slate-200 transition-colors">Đúng</button>
+                                    <button onclick="selectPart2(${i}, false)" class="ds-btn ds-btn-${i}-false px-6 py-2 rounded-xl border-2 border-slate-300 font-bold hover:bg-slate-200 transition-colors">Sai</button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <button id="check-part2-btn" onclick="checkPart2()" class="mt-6 w-full py-4 bg-indigo-600 text-white rounded-xl font-bold text-lg hover:bg-indigo-700 transition-colors shadow-lg shadow-indigo-200">Kiểm tra kết quả</button>
+                </div>
+            `;
+            container.innerHTML = html;
+            window.tempSelections = new Array(q.items.length).fill(null);
+        }
+
+        function selectPart2(itemIdx, val) {
+            document.querySelector(`.ds-btn-${itemIdx}-true`).classList.remove('active-true');
+            document.querySelector(`.ds-btn-${itemIdx}-false`).classList.remove('active-false');
+            
+            if(val) {
+                document.querySelector(`.ds-btn-${itemIdx}-true`).classList.add('active-true');
+            } else {
+                document.querySelector(`.ds-btn-${itemIdx}-false`).classList.add('active-false');
+            }
+            window.tempSelections[itemIdx] = val;
+        }
+
+        function checkPart2() {
+            if(window.tempSelections.includes(null)) {
+                alert("Vui lòng chọn Đúng/Sai cho tất cả các ý trước khi kiểm tra!");
+                return;
+            }
+
+            const q = currentTest.part2[currentQuestionIdx];
+            let correctCount = 0;
+            
+            document.querySelectorAll('.ds-btn').forEach(b => b.disabled = true);
+
+            window.tempSelections.forEach((sel, i) => {
+                const isCorrect = sel === q.items[i].isTrue;
+                if (isCorrect) {
+                    correctCount++;
+                } else {
+                    const btnClass = sel ? `.ds-btn-${i}-true` : `.ds-btn-${i}-false`;
+                    document.querySelector(btnClass).style.opacity = '0.5';
+                }
+            });
+
+            // Thang điểm: 1 ý=0.1, 2 ý=0.25, 3 ý=0.5, 4 ý=1.0
+            const bonus = [0, 0.1, 0.25, 0.5, 1.0];
+            score += bonus[correctCount];
+            
+            document.getElementById('check-part2-btn').classList.add('hidden');
+            showExplanation(`<div class="mb-3 text-indigo-700 font-bold">🎯 Bạn chọn đúng ${correctCount}/4 ý. Cộng ${bonus[correctCount]} điểm.</div>` + q.explanation);
+        }
+
+        function renderPart3(q) {
+            const html = `
+                <div class="animate__animated animate__fadeIn">
+                    <div class="mb-6 pb-4 border-b border-slate-100 flex justify-between items-start">
+                        <p class="text-xl font-bold text-slate-800 leading-relaxed pr-4">Câu ${currentQuestionGlobalIndex}: ${q.question}</p>
+                        <span class="bg-blue-100 text-blue-800 text-xs font-bold px-2 py-1 rounded whitespace-nowrap">${q.level}</span>
+                    </div>
+                    <div class="bg-sky-50 p-6 rounded-2xl border border-sky-100">
+                        <label class="block text-sm font-bold text-sky-800 mb-2 uppercase">Nhập đáp án của bạn (Số/Phân số/Thập phân)</label>
+                        <input type="text" id="ans-3" class="w-full p-4 border-2 border-sky-200 rounded-xl focus:border-sky-600 focus:ring focus:ring-sky-200 focus:outline-none text-xl font-semibold text-center" placeholder="...">
+                    </div>
+                    <button onclick="checkPart3()" class="mt-6 w-full py-4 bg-sky-600 text-white rounded-xl font-bold text-lg hover:bg-sky-700 transition-colors shadow-lg shadow-sky-200">Gửi đáp án</button>
+                </div>
+            `;
+            container.innerHTML = html;
+            document.getElementById('ans-3').focus();
+        }
+
+        function checkPart3() {
+            const q = currentTest.part3[currentQuestionIdx];
+            const userAns = document.getElementById('ans-3').value.toLowerCase().trim();
+            if(!userAns) { alert("Vui lòng nhập đáp án!"); return; }
+
+            const inputField = document.getElementById('ans-3');
+            inputField.disabled = true;
+
+            const isCorrect = q.keywords.some(k => userAns.includes(k.toLowerCase()));
+            
+            if (isCorrect) {
+                inputField.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-800');
+                score += 0.5; 
+            } else {
+                inputField.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-800');
+            }
+            
+            event.target.classList.add('hidden');
+            showExplanation(`Đáp án đúng: <b class="text-emerald-600">${q.keywords[0]}</b><br><br>${q.explanation}`);
+        }
+
+        function showExplanation(txt) {
+            const div = document.createElement('div');
+            div.className = "mt-6 p-6 bg-amber-50 border-2 border-amber-300 rounded-2xl text-slate-800 animate__animated animate__fadeInUp mathjax-box shadow-sm";
+            div.innerHTML = `<p class="font-black text-amber-600 mb-3 uppercase text-sm flex items-center tracking-wider"><span class="text-2xl mr-2">💡</span> Hướng dẫn giải chi tiết:</p><div class="text-[1.05rem] leading-relaxed font-medium">${txt}</div>`;
+            container.appendChild(div);
+            
+            nextBtn.classList.remove('hidden');
+            updateProgress();
+            if (window.MathJax && typeof window.MathJax.typeset === 'function') {
+                MathJax.typeset();
+            }
+        }
+
+        function updateProgress() {
+            const progress = (currentQuestionGlobalIndex / TEST_TOTAL_QUESTIONS) * 100;
+            progressBar.style.width = progress + '%';
+            scoreDisplay.innerText = `Điểm: ${score.toFixed(2)}`;
+            qCounter.innerText = currentQuestionGlobalIndex;
+        }
+
+        nextBtn.addEventListener('click', () => {
+            currentQuestionGlobalIndex++;
+            currentQuestionIdx++;
+
+            if (currentPartIndex === 1 && currentQuestionIdx >= currentTest.part1.length) {
+                currentPartIndex = 2; currentQuestionIdx = 0;
+            } else if (currentPartIndex === 2 && currentQuestionIdx >= currentTest.part2.length) {
+                currentPartIndex = 3; currentQuestionIdx = 0;
+            } else if (currentPartIndex === 3 && currentQuestionIdx >= currentTest.part3.length) {
+                showResult();
+                return;
+            }
+            renderQuestion();
+            updateProgress();
+        });
+
+        function showResult() {
+            document.getElementById('result-modal').classList.remove('hidden');
+            document.getElementById('result-score').innerHTML = `${score.toFixed(2)}<span class="text-2xl text-slate-400">/10</span>`;
+            
+            const icon = document.getElementById('result-icon');
+            const name = document.getElementById('result-name');
+            
+            if (score >= 8) {
+                icon.innerText = "🌟";
+                name.innerText = "XUẤT SẮC!";
+                name.className = "text-4xl font-black text-emerald-600 mb-2 uppercase";
+            } else if (score >= 5) {
+                icon.innerText = "👍";
+                name.innerText = "ĐẠT YÊU CẦU";
+                name.className = "text-4xl font-black text-sky-600 mb-2 uppercase";
+            } else {
+                icon.innerText = "📚";
+                name.innerText = "CẦN CỐ GẮNG HƠN";
+                name.className = "text-4xl font-black text-rose-600 mb-2 uppercase";
+            }
+        }
+
+        // Khởi chạy game
+        function startGame() {
+            document.getElementById('intro-screen').classList.add('hidden');
+            const appDiv = document.getElementById('app');
+            appDiv.classList.remove('hidden');
+            appDiv.classList.add('animate__fadeIn');
+            renderQuestion();
+        }
+
+        generateTest();
+        if (window.MathJax && typeof window.MathJax.typeset === 'function') {
+            MathJax.typeset();
+        }
+    </script>
+</body>
+</html>
